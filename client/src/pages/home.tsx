@@ -31,16 +31,9 @@ export default function Home() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
+      window.location.href = "/";
     }
-  }, [user, isAuthLoading, toast]);
+  }, [user, isAuthLoading]);
 
   // Fetch all calendar entries
   const { data: entries = [], isLoading: isEntriesLoading } = useQuery<CalendarEntryWithUser[]>({
@@ -64,14 +57,7 @@ export default function Home() {
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
+        window.location.href = "/";
         return;
       }
       toast({
@@ -98,14 +84,7 @@ export default function Home() {
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
+        window.location.href = "/";
         return;
       }
       toast({
@@ -132,14 +111,7 @@ export default function Home() {
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
+        window.location.href = "/";
         return;
       }
       toast({
@@ -190,8 +162,8 @@ export default function Home() {
     if (user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
-    if (user.email) {
-      return user.email.substring(0, 2).toUpperCase();
+    if (user.username) {
+      return user.username.substring(0, 2).toUpperCase();
     }
     return "U";
   };
@@ -251,14 +223,22 @@ export default function Home() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full" data-testid="button-user-menu">
                 <Avatar className="w-9 h-9">
-                  <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
                   <AvatarFallback>{getUserInitials()}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => window.location.href = "/api/logout"}
+                onClick={async () => {
+                  try {
+                    await apiRequest("POST", "/api/auth/logout");
+                    queryClient.clear();
+                    window.location.href = "/";
+                  } catch (error) {
+                    console.error("Logout error:", error);
+                    window.location.href = "/";
+                  }
+                }}
                 data-testid="button-logout"
               >
                 <LogOut className="w-4 h-4 mr-2" />
