@@ -1,33 +1,34 @@
 import { Card } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Calendar } from "lucide-react";
-import type { CalendarEntryWithUser } from "@shared/schema";
+import type { CalendarEntryWithUser, User } from "@shared/schema";
 import { format, parseISO } from "date-fns";
 
 interface CalendarListViewProps {
   entries: CalendarEntryWithUser[];
+  currentUser?: User;
   onEditEntry: (entry: CalendarEntryWithUser) => void;
   onDeleteEntry: (entry: CalendarEntryWithUser) => void;
 }
 
-export function CalendarListView({ entries, onEditEntry, onDeleteEntry }: CalendarListViewProps) {
-  const getUserInitials = (user: { firstName?: string | null; lastName?: string | null; email?: string | null }) => {
+export function CalendarListView({ entries, currentUser, onEditEntry, onDeleteEntry }: CalendarListViewProps) {
+  const getUserInitials = (user: { firstName?: string | null; lastName?: string | null; username?: string | null }) => {
     if (user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
-    if (user.email) {
-      return user.email.substring(0, 2).toUpperCase();
+    if (user.username) {
+      return user.username.substring(0, 2).toUpperCase();
     }
     return "U";
   };
 
-  const getUserDisplayName = (user: { firstName?: string | null; lastName?: string | null; email?: string | null }) => {
+  const getUserDisplayName = (user: { firstName?: string | null; lastName?: string | null; username?: string | null }) => {
     if (user.firstName || user.lastName) {
       return `${user.firstName || ""} ${user.lastName || ""}`.trim();
     }
-    return user.email || "Unknown User";
+    return user.username || "Unknown User";
   };
 
   // Sort entries by date (newest first)
@@ -72,24 +73,26 @@ export function CalendarListView({ entries, onEditEntry, onDeleteEntry }: Calend
                     {format(entryDate, "MMM d, yyyy")}
                   </Badge>
                   
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEditEntry(entry)}
-                      data-testid={`button-edit-${entry.id}`}
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDeleteEntry(entry)}
-                      data-testid={`button-delete-${entry.id}`}
-                    >
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </Button>
-                  </div>
+                  {currentUser && currentUser.id === entry.userId && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEditEntry(entry)}
+                        data-testid={`button-edit-${entry.id}`}
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDeleteEntry(entry)}
+                        data-testid={`button-delete-${entry.id}`}
+                      >
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Entry Title */}
@@ -107,7 +110,6 @@ export function CalendarListView({ entries, onEditEntry, onDeleteEntry }: Calend
                 {/* Meta Row with User */}
                 <div className="flex items-center gap-2 pt-2 border-t">
                   <Avatar className="w-6 h-6">
-                    <AvatarImage src={entry.user.profileImageUrl || undefined} />
                     <AvatarFallback className="text-xs">
                       {getUserInitials(entry.user)}
                     </AvatarFallback>

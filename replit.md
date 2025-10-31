@@ -45,9 +45,12 @@ Preferred communication style: Simple, everyday language.
 - Middleware chain: JSON parsing, request logging, authentication checks
 
 **API Structure**
-- `/api/auth/user` - Get authenticated user details
-- `/api/entries` - GET all entries, POST new entry
-- `/api/entries/:id` - GET/PUT/DELETE specific entry
+- `/api/auth/signup` - POST create new user account
+- `/api/auth/login` - POST authenticate with username/password
+- `/api/auth/logout` - POST destroy session
+- `/api/auth/user` - GET authenticated user details (protected)
+- `/api/entries` - GET all entries, POST new entry (protected)
+- `/api/entries/:id` - GET/PATCH/DELETE specific entry (protected, edit/delete owner only)
 - Authentication middleware (`isAuthenticated`) protects all data endpoints
 
 **Data Layer**
@@ -57,10 +60,11 @@ Preferred communication style: Simple, everyday language.
 - Zod schemas shared between client and server for validation consistency
 
 **Session & Security**
+- Simple username/password authentication with bcrypt password hashing (10 rounds)
 - Express-session with PostgreSQL session store (connect-pg-simple)
-- HTTP-only secure cookies with 1-week TTL
+- HTTP-only secure cookies with 1-week TTL and sameSite: "lax" for CSRF protection
 - Session secret from environment variables
-- CSRF protection via session validation
+- Permission enforcement: users can only edit/delete their own entries
 
 ### Database Architecture
 
@@ -74,9 +78,10 @@ Preferred communication style: Simple, everyday language.
 
 1. **users** - Stores user authentication and profile data
    - id (primary key, UUID)
-   - email, firstName, lastName, profileImageUrl
+   - username (unique, required) - for login
+   - passwordHash (required) - bcrypt hashed password
+   - firstName, lastName (optional) - for display names
    - createdAt, updatedAt timestamps
-   - Required for Replit Auth integration
 
 2. **calendarEntries** - Core application data
    - id (primary key, UUID)
@@ -101,11 +106,11 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### Authentication
-- **Replit Auth** via OpenID Connect (OIDC)
-  - Discovery endpoint: replit.com/oidc
-  - Passport.js strategy for authentication flow
-  - User profile syncing on login (email, name, profile image)
-  - Automatic user upsert on authentication
+- **Simple username/password authentication** (no email or OAuth required)
+  - Bcrypt password hashing for security
+  - Session-based authentication with PostgreSQL storage
+  - CSRF protection via sameSite: "lax" cookie attribute
+  - Note: For public-facing applications with many users, consider adding CSRF tokens for additional security
 
 ### Database
 - **Neon Serverless PostgreSQL**
@@ -119,11 +124,11 @@ Preferred communication style: Simple, everyday language.
   - Accessibility built-in (ARIA attributes, keyboard navigation)
   
 ### Utility Libraries
+- **bcrypt** - Password hashing for authentication security
 - **date-fns** - Date manipulation and formatting
 - **react-hook-form** - Form state management with validation
 - **zod** - Schema validation shared across client/server
 - **class-variance-authority** - Component variant styling
-- **memoizee** - Function memoization for OIDC config caching
 
 ### Development Tools
 - **Replit-specific plugins**

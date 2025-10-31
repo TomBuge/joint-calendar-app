@@ -270,6 +270,7 @@ export default function Home() {
             {viewMode === "list" && (
               <CalendarListView
                 entries={entries}
+                currentUser={user}
                 onEditEntry={handleEditEntry}
                 onDeleteEntry={handleDeleteEntry}
               />
