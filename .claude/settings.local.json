@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run build:*)",
+      "Bash(npm install:*)",
+      "Bash(NODE_ENV=production PORT=5001 timeout:*)",
+      "Bash(git push:*)",
+      "Bash(heroku apps:info:*)",
+      "Bash(heroku addons:*)",
+      "Bash(heroku addons:create:*)",
+      "Bash(heroku addons:info:*)",
+      "Bash(heroku config:*)",
+      "Bash(heroku config:get:*)",
+      "Bash(heroku ps:*)",
+      "Bash(heroku logs:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nImprove login error messages and fix error display\n\nFix error message parsing to properly extract JSON response messages and update login error messages to be more descriptive. Users now see \"No account found with this username. Please sign up first.\" for non-existent accounts and \"Incorrect password. Please try again.\" for wrong passwords.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(npm run test:run:*)",
+      "Bash(npm run db:push:*)",
+      "Bash(NODE_TLS_REJECT_UNAUTHORIZED=0 npm run test:run:*)",
+      "Bash(git commit:*)",
+      "Bash(heroku pg:psql:*)",
+      "Bash(heroku run:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
