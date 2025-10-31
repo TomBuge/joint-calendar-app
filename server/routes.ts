@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./auth";
 import { insertCalendarEntrySchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 
@@ -12,9 +12,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.userId;
       const user = await storage.getUser(userId);
-      res.json(user);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      // Return user without password hash
+      res.json({
+        id: user.id,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      });
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -52,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create a new calendar entry
   app.post("/api/entries", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.userId;
       
       // Validate request body
       const validation = insertCalendarEntrySchema.safeParse(req.body);
@@ -73,7 +82,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/entries/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.userId;
       
       // Validate request body
       const validation = insertCalendarEntrySchema.safeParse(req.body);
@@ -99,7 +108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/entries/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.userId;
       
       const success = await storage.deleteEntry(id, userId);
       
