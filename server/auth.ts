@@ -92,13 +92,13 @@ export async function setupAuth(app: Express) {
       // Find user by username
       const user = await storage.getUserByUsername(username);
       if (!user) {
-        return res.status(401).json({ message: "Invalid username or password" });
+        return res.status(401).json({ message: "No account found with this username. Please sign up first." });
       }
 
       // Verify password
       const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
       if (!isPasswordValid) {
-        return res.status(401).json({ message: "Invalid username or password" });
+        return res.status(401).json({ message: "Incorrect password. Please try again." });
       }
 
       // Create session
